@@ -7,11 +7,11 @@
     "Updates and links come from HaruZaki-Natari/AiChat"
   ],
   "min_supported_version_code": 1,
-  "published_at": "2026-12-27T15:08:33Z",
+  "published_at": "2026-12-27T15:17:54Z",
   "assets": {
     "AiChat-v2.1.0-chroot.apk": {
       "size": 32474922,
-      "sha256": "8095af6b538059206700f03711fe4c52f5956fc7352b110537f8e348bc8129e8"
+      "sha256": "1d68e8e2ef77304aea137cc364580653ada3876663af713c226edbd5e74de1ef"
     }
   }
 }
