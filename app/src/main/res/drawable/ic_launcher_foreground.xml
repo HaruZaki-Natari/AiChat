@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AiChat mark: a chat bubble with a spark -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M44,34L64,34C72,34 78,40 78,48L78,54C78,62 72,68 64,68L49,68L36,77C34.8,77.8 33.3,76.8 33.6,75.4L35.6,66.2C32,63.4 30,59 30,54L30,48C30,40 36,34 44,34Z" />
+    <path android:pathData="M54,38C54.858,46.424 58.576,50.142 67,51C58.576,51.858 54.858,55.576 54,64C53.142,55.576 49.424,51.858 41,51C49.424,50.142 53.142,46.424 54,38Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="42" android:startY="39" android:endX="66" android:endY="63">
+                <item android:offset="0" android:color="#FF3B2FC4" />
+                <item android:offset="1" android:color="#FFC044D0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FF67E8F9" android:pathData="M75,24.5C75.495,29.36 77.64,31.505 82.5,32C77.64,32.495 75.495,34.64 75,39.5C74.505,34.64 72.36,32.495 67.5,32C72.36,31.505 74.505,29.36 75,24.5Z" />
+</vector>

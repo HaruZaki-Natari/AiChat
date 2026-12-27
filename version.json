@@ -1,0 +1,10 @@
+{
+  "version_code": 170,
+  "version_name": "2.1.0",
+  "min_supported_version_code": 1,
+  "changelog": [
+    "First AiChat release, based on AntiGem 2.0.9 (GPLv3)",
+    "New AiChat name, icon, splash screen and two new default themes: AiChat Night and AiChat Day",
+    "Updates and links come from HaruZaki-Natari/AiChat"
+  ]
+}

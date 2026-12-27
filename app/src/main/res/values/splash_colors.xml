@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash and window background before the app theme loads: the AiChat Night background -->
+    <color name="splash_bg">#FF0A0C16</color>
+    <bool name="splash_light_bars">false</bool>
+</resources>
