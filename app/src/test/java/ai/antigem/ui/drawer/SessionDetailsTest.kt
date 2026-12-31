@@ -6,6 +6,14 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SessionDetailsTest {
+    @Test fun identityLeadsTheSubtitleUnlessHidden() {
+        val details = SessionDetails(times = true)
+        assertEquals("Codex · astra · 2m", details.subtitle(null, "2m", "Codex", "provider/astra"))
+        assertEquals("Codex", details.subtitle(null, "", "Codex", "  "))
+        assertEquals("Codex", details.subtitle(null, "", "Codex", "codex"))
+        assertEquals("2m", details.copy(names = false).subtitle(null, "2m", "Codex", "astra"))
+    }
+
     @Test fun identityDoesNotAddMetadata() {
         for (icons in listOf(false, true)) for (names in listOf(false, true)) {
             val details = SessionDetails(icons = icons, names = names)

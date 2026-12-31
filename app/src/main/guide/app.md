@@ -4,6 +4,10 @@
 Open the sidebar from chat to see conversation history. The gear opens Settings. Use search there to find a page or jump to a particular control. Search follows the app language. The reference uses English. A result may point to a prerequisite when a feature is off.
 Use the navigation pills, bottom bar or page overview to switch between chat and tools. Back follows the pages you actually visited. In a floating chat, a shortcut opens in that window.
 
+## Identify a chat's agent
+
+Open Settings → Chat & navigation → Sidebar → Show agent names. The second line shows the agent and, if recorded, the conversation's model. It does not verify which model the provider actually served. Team rows list members' configured agents. Existing visibility choices are preserved.
+
 ## Try the side handle
 Open Settings → Chat & navigation → Navigation pills → Main pill & icons. Choose Right edge handle, then pick Half-moon or another shape under Handle design.
 With Page icons only or Two pills selected under Tap action & overview, tap Try handle to open the sample. Tap an icon to highlight it without leaving Settings. Tap Collapse Switcher to see the handle again.

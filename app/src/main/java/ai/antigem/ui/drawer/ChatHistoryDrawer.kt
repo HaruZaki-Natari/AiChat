@@ -785,14 +785,16 @@ private fun DateSection.label(): String = when (this) {
     DateSection.OLDER -> L.drawer.chatHistoryDrawer.older
 }
 
-internal fun ModernUi.SessionDetails.subtitle(project: String?, time: String): String? {
+internal fun ModernUi.SessionDetails.subtitle(
+    project: String?, time: String, agent: String? = null, modelId: String = ""
+): String? {
+    val identity = agent?.takeIf { names && it.isNotBlank() }
+    val model = modelId.substringAfterLast('/').trim().takeIf {
+        identity != null && it.isNotEmpty() && !it.equals(identity, ignoreCase = true)
+    }
     val folder = project?.takeIf { projects && it.isNotBlank() }
     val age = time.takeIf { times && it.isNotBlank() }
-    return when {
-        folder == null -> age
-        age == null -> folder
-        else -> "$folder · $age"
-    }
+    return listOfNotNull(identity, model, folder, age).joinToString(" · ").ifEmpty { null }
 }
 
 /** Keep the same trailing identity and text spacing in the drawer and its Settings preview. */
@@ -805,15 +807,11 @@ internal fun SessionMarker(
     cloud: Boolean = false
 ) {
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
-    if (details.names) {
+    if (details.names && (team != null || jarvis || cloud)) {
         val shortName = when {
             team != null -> team
             jarvis -> L.common.jarvis
-            cloud -> L.drawer.chatHistoryDrawer.cloudChat
-            agent == AgentKind.AGY -> "AGY"
-            agent == AgentKind.CLAUDE -> L.common.claude
-            agent == AgentKind.DSH -> "DSH"
-            else -> agent?.label().orEmpty()
+            else -> L.drawer.chatHistoryDrawer.cloudChat
         }
         Text(shortName, Modifier.padding(start = 6.dp).widthIn(max = 68.dp), maxLines = 1,
             overflow = TextOverflow.Ellipsis, fontSize = 11.sp, color = ink)
@@ -944,7 +942,7 @@ private fun ChatHistoryItemRow(
     val time = formatRelativeTime(conv.updatedAt)
     val subtitle = details.subtitle(
         project?.takeIf { details.projects && showProject && !nested }?.let { ai.antigem.data.remote.HostFileUri.name(it) },
-        time
+        time, agentLabel, conv.modelId
     )
     val status = when {
         waiting -> L.jarvis.commandCenter.waitingForYou
@@ -1516,6 +1514,13 @@ private fun TeamChatDrawerRow(
         else -> L.teams.drawer.sideChats
     }
     val muted = chat.mutedUntil > System.currentTimeMillis()
+    val teamAgents = if (details.names) {
+        val members by ai.antigem.data.teams.TeamCore.members.collectAsState()
+        val agents = remember(chat.memberIds, members) {
+            chat.memberIds.mapNotNull { id -> members.firstOrNull { it.id == id }?.agentKind }.distinct()
+        }
+        agents.joinToString(" · ") { it.label() }
+    } else null
     val rowTitle = chat.title.ifBlank { L.drawer.chatHistoryDrawer.noTitle }
     var showMenu by remember(chat.id) { mutableStateOf(false) }
     val menuAnchor = rememberChatAnchor(chat.id)
@@ -1534,7 +1539,7 @@ private fun TeamChatDrawerRow(
                 state, rowKey, menuAnchor, isSelected, description, showMenu,
                 onOpenMenu = if (hasActions) ({ showMenu = true }) else null, onSelect = onSelect
             ) {
-                SessionTitle(rowTitle, isSelected, details.subtitle(null, time))
+                SessionTitle(rowTitle, isSelected, details.subtitle(null, time, teamAgents))
                 SessionMarker(details, team = kindLabel)
                 if (isSpeaking) StatusDot(MaterialTheme.colorScheme.primary)
                 if (unread > 0) StatusDot(ai.antigem.ui.teams.TeamsAccent)

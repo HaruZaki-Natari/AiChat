@@ -453,16 +453,16 @@ object BuiltInThemes {
         return AppTheme(id = id, name = name, dark = dark, about = about, builtIn = true, colors = m)
     }
 
-    /** AiChat's own default looks: ink indigo at night, soft lavender white by day. */
+    /** Yukora's own default looks: ink indigo at night, soft lavender white by day. */
     private fun aichatNight() = seeded(
-        DARK_DEFAULT, "AiChat Night", "Deep ink indigo with violet and cyan light", true,
+        DARK_DEFAULT, "Yukora Night", "Deep ink indigo with violet and cyan light", true,
         0xFF0A0C16, 0xFF0A0C16, 0xFF141728, 0xFF1D2138, 0xFFEEF0FA, 0xFF9DA3C2,
         0xFF9283FF, 0xFF6D5EF5, 0xFF22D3EE, 0xFF34D399, 0xFFFBBF24, 0xFFFB7185, 0xFF60A5FA,
         0xFF070912, listOf(0xFFC4B5FD, 0xFF67E8F9, 0xFF86EFAC, 0xFFFDBA74, 0xFF656C8F, 0xFF93C5FD, 0xFFF9A8D4, 0xFFC7CBE0)
     )
 
     private fun aichatDay() = seeded(
-        LIGHT_DEFAULT, "AiChat Day", "Clean lavender white with an indigo accent", false,
+        LIGHT_DEFAULT, "Yukora Day", "Clean lavender white with an indigo accent", false,
         0xFFF7F7FD, 0xFFF7F7FD, 0xFFFFFFFF, 0xFFEBEBF9, 0xFF171933, 0xFF5A5E7E,
         0xFF5646E0, 0xFF7C5CF0, 0xFF0E7490, 0xFF15803D, 0xFFB45309, 0xFFDC2626, 0xFF2563EB,
         0xFF15172A, listOf(0xFFC4B5FD, 0xFF67E8F9, 0xFF86EFAC, 0xFFFDBA74, 0xFF757B9C, 0xFF93C5FD, 0xFFF9A8D4, 0xFFD5D8EA)

@@ -175,7 +175,7 @@ internal fun ChatNavigationPage(
                 }
                 SettingsRule()
                 SearchableSetting(SettingsSection.CHAT_SIDEBAR, L.settings.modern.chatNames,
-                    keywords = "sessions history markers short names agent labels") {
+                    keywords = "sessions history markers names agent labels model subtitle") {
                     SettingsSwitch(L.settings.modern.chatNames, details.names, { ModernUi.showDetails(details.copy(names = it)) })
                 }
                 SettingsRule()
@@ -358,7 +358,8 @@ private fun SessionSample(team: Boolean, selected: Boolean = false) {
         .then(if (selected) Modifier.background(selectedSessionColor(), RoundedCornerShape(14.dp)) else Modifier)
         .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         SessionTitle(if (team) L.settings.personal.sampleOther else L.settings.personal.sampleTitle,
-            selected, details.subtitle(if (team) null else L.settings.eta.sampleProject, time))
+            selected, details.subtitle(if (team) null else L.settings.eta.sampleProject, time,
+                if (team) "${L.common.codex} · ${L.common.claudeCode}" else L.common.claudeCode))
         if (team) {
             SessionMarker(details, team = L.teams.drawer.teamLabel)
             Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {

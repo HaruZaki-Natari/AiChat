@@ -55,7 +55,7 @@ internal object ModernUi {
     data class SessionDetails(
         val icons: Boolean = false,
         val colorIcons: Boolean = false,
-        val names: Boolean = false,
+        val names: Boolean = true,
         val projects: Boolean = false,
         val times: Boolean = false
     )
@@ -105,7 +105,7 @@ internal object ModernUi {
         details = SessionDetails(
             icons = prefs.getBoolean("history_icons", savedMarker == "MONO" || savedMarker == "COLOR"),
             colorIcons = prefs.getBoolean("history_color_icons", savedMarker == "COLOR"),
-            names = prefs.getBoolean("history_names", savedMarker == "NAME"),
+            names = prefs.getBoolean("history_names", savedMarker == null || savedMarker == "NAME"),
             projects = prefs.getBoolean("history_projects", false),
             times = prefs.getBoolean("history_times", false)
         )

@@ -4,6 +4,7 @@ import ai.antigem.domain.model.ChatMessage
 import ai.antigem.domain.model.Conversation
 import ai.antigem.i18n.L
 import ai.antigem.theme.ChatType
+import ai.antigem.ui.components.label
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -170,7 +171,8 @@ internal fun SearchChatsDialog(
                                     if (!preview.isNullOrBlank()) Text(preview, style = ChatType.subtitle, maxLines = 2,
                                         overflow = TextOverflow.Ellipsis, color = colors.onSurfaceVariant)
                                     val details = listOfNotNull(
-                                        folders.labels[folders.key(chat)], chat.modelId.substringAfterLast('/').takeIf { it.isNotBlank() },
+                                        chat.agent.label(), chat.modelId.substringAfterLast('/').takeIf { it.isNotBlank() },
+                                        folders.labels[folders.key(chat)],
                                         formatRelativeTime(chat.updatedAt).takeIf { it.isNotBlank() }
                                     )
                                     if (details.isNotEmpty()) Text(details.joinToString(" · "), style = ChatType.subtitle,
