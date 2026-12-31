@@ -1,17 +1,17 @@
 {
-  "version_code": 170,
-  "version_name": "2.1.0",
+  "version_code": 171,
+  "version_name": "2.2.0",
   "changelog": [
-    "First AiChat release, based on AntiGem 2.0.9 (GPLv3)",
-    "New AiChat name, icon, splash screen and two new default themes: AiChat Night and AiChat Day",
-    "Updates and links come from HaruZaki-Natari/AiChat"
+    "AiChat is now Yukora, with a new aurora icon and launch screen. The Android package stays ai.aichats.",
+    "See the agent and recorded model below chat titles and in search. Team chats show member agents. Existing sidebar preferences are respected.",
+    "Update over AiChat without uninstalling. Google cloud backup is not included in this version."
   ],
   "min_supported_version_code": 1,
-  "published_at": "2026-12-27T15:17:54Z",
+  "published_at": "2026-12-31T07:05:38Z",
   "assets": {
-    "AiChat-v2.1.0-chroot.apk": {
-      "size": 32474922,
-      "sha256": "1d68e8e2ef77304aea137cc364580653ada3876663af713c226edbd5e74de1ef"
+    "AiChat-v2.2.0-chroot.apk": {
+      "size": 32552707,
+      "sha256": "ff094c3440e375a182689c41829bb901d16fd0a1ea2365b3529dd4797b061e01"
     }
   }
 }
