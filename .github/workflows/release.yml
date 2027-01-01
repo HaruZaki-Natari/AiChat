@@ -74,3 +74,12 @@ jobs:
         env:
           STATUS: ${{ job.status }}
         run: bash scripts/ci_report.sh "$STATUS"
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build-log-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build.log
+          if-no-files-found: warn
+          retention-days: 7
