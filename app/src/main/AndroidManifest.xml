@@ -421,6 +421,15 @@
             android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <activity android:name="ai.antigem.ui.homescreen.QuickCapture" android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true"
+            android:taskAffinity="${applicationId}.capture" />
+        <service android:name="ai.antigem.ui.homescreen.CaptureTile" android:exported="true"
+            android:icon="@drawable/ic_home_add_chat" android:label="Quick actions"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
+
         <!-- Jarvis Quick Settings tile: tap to talk from anywhere -->
         <service
             android:name="ai.antigem.data.jarvis.JarvisTileService"
