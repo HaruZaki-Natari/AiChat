@@ -1,5 +1,6 @@
 package ai.antigem.ui.reader
 
+import ai.antigem.i18n.L
 import ai.antigem.MainActivity
 import ai.antigem.SafeComponentActivity
 import ai.antigem.data.files.*
@@ -24,6 +25,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
@@ -140,52 +142,57 @@ class PdfActivity : SafeComponentActivity() {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { finish() }) { Icon(Icons.Outlined.Close, "Close PDF") }
+                    IconButton(onClick = { finish() }) { Icon(Icons.Outlined.Close, L.capture.closePdf) }
                     Text(name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     IconButton(onClick = {
                         FileOpener.view(this@PdfActivity, uri, name, true)?.let { Toast.makeText(this@PdfActivity, it, Toast.LENGTH_LONG).show() }
-                    }) { Icon(Icons.Outlined.Launch, "Open externally") }
+                    }) { Icon(Icons.Outlined.Launch, L.capture.openExternal) }
                 }
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     when {
-                        failed -> Text("Cannot preview this PDF. Try another reader for protected files or documents over 256 MB.", Modifier.padding(24.dp))
-                        bitmap == null -> CircularProgressIndicator()
+                        failed -> Text(L.capture.pdfFailed, Modifier.padding(24.dp))
+                        bitmap == null || service == null || source == null -> CircularProgressIndicator()
                         else -> key(page) {
                             PageCanvas(bitmap, highlights, { delta -> go((page + delta).coerceIn(0, checkNotNull(shown).count - 1)) }) { crop ->
                                 if (!saving) scope.launch {
                                     saving = true
                                     try {
                                         val number = page + 1
-                                        val item = withContext(Dispatchers.IO) { export(bitmap, crop, number) }
+                                        val area = Rect(
+                                            (crop.left / bitmap.width).coerceIn(0f, 1f), (crop.top / bitmap.height).coerceIn(0f, 1f),
+                                            (crop.right / bitmap.width).coerceIn(0f, 1f), (crop.bottom / bitmap.height).coerceIn(0f, 1f)
+                                        )
+                                        val item = withContext(Dispatchers.IO) { export(service, source, area, number) }
                                         if (!IncomingShare.offerIfFree(listOf(item))) {
-                                            note = "Finish the pending share first"
+                                            note = L.capture.pendingShare
                                             return@launch
                                         }
                                         startActivity(Intent(this@PdfActivity, MainActivity::class.java))
                                         finish()
                                     } catch (e: CancellationException) { throw e }
-                                    catch (_: Exception) { note = "Could not save page" }
+                                    catch (_: Exception) { note = L.capture.savePageFailed }
                                     finally { saving = false }
                                 }
                             }
                         }
                     }
                 }
+                if (saving) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (shown != null && service != null && source != null) {
                     if (note.isNotBlank()) Text(note, Modifier.padding(horizontal = 16.dp))
                     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).horizontalScroll(rememberScrollState()),
                         verticalAlignment = Alignment.CenterVertically) {
-                        TextButton({ go(page - 1) }, enabled = page > 0) { Text("Previous") }
+                        TextButton({ go(page - 1) }, enabled = page > 0) { Text(L.capture.previous) }
                         OutlinedTextField(jump, { jump = it.filter(Char::isDigit).take(7) }, Modifier.width(108.dp),
                             placeholder = { Text("${page+1} / ${shown.count}") }, singleLine = true)
                         if (jump.isNotEmpty()) TextButton({
                             go(((jump.toIntOrNull() ?: 1) - 1).coerceIn(0, shown.count - 1))
                             jump = ""
-                        }) { Text("Go") }
-                        TextButton({ go(page + 1) }, enabled = page + 1 < shown.count) { Text("Next") }
+                        }) { Text(L.capture.jump) }
+                        TextButton({ go(page + 1) }, enabled = page + 1 < shown.count) { Text(L.capture.nextPage) }
                         if (Build.VERSION.SDK_INT >= 35) {
                             OutlinedTextField(query, { searching?.cancel(); query = it.take(128); note = ""; highlights = emptyList(); matched = false },
-                                Modifier.width(170.dp), placeholder = { Text("Find text") }, singleLine = true)
+                                Modifier.width(170.dp), placeholder = { Text(L.capture.find) }, singleLine = true)
                             TextButton({
                                 val old = searching
                                 if (old != null) { old.cancel(); note = "" }
@@ -194,22 +201,22 @@ class PdfActivity : SafeComponentActivity() {
                                         val start = if (matched) 1 else 0
                                         for (i in 0 until shown.count step 8) {
                                             val target = (page + start + i) % shown.count
-                                            note = "Searching page ${target+1}"
+                                            note = L.capture.searchProgress(target+1)
                                             val result = service.page(source, target, query.trim(), minOf(8, shown.count - i))
                                             if (result.matches > 0) {
                                                 page = result.index
                                                 matched = true
                                                 highlights = result.highlights
-                                                note = "Matches on page · ${result.matches}"
+                                                note = L.capture.matchCount(result.matches)
                                                 return@launch
                                             }
                                         }
-                                        note = "No matches"
+                                        note = L.capture.noMatches
                                     } catch (e: CancellationException) { throw e }
-                                    catch (_: Exception) { note = "Search unavailable" }
+                                    catch (_: Exception) { note = L.capture.searchUnavailable }
                                     finally { searching = null }
                                 }
-                            }, enabled = query.isNotBlank()) { Text(if (searching == null) "Find next" else "Cancel") }
+                            }, enabled = query.isNotBlank()) { Text(if (searching == null) L.capture.findNext else L.common.cancel) }
                         }
                     }
                 }
@@ -217,16 +224,13 @@ class PdfActivity : SafeComponentActivity() {
         }
     }
 
-    private fun export(bitmap: Bitmap, crop: Rect, number: Int): IncomingItem {
+    private suspend fun export(renderer: IBinder, source: File, crop: Rect, number: Int): IncomingItem {
         val dir = File(cacheDir, "page-shares").apply { mkdirs() }
         CacheJanitor.trim(dir, 32L * 1024 * 1024)
         val f = File.createTempFile("page-$number-", ".png", dir)
-        val left = crop.left.toInt().coerceIn(0, bitmap.width - 1)
-        val top = crop.top.toInt().coerceIn(0, bitmap.height - 1)
-        val part = Bitmap.createBitmap(bitmap, left, top, crop.width.toInt().coerceIn(1, bitmap.width - left),
-            crop.height.toInt().coerceIn(1, bitmap.height - top))
-        try { f.outputStream().use { check(part.compress(Bitmap.CompressFormat.PNG, 100, it)) } }
-        finally { if (part !== bitmap) part.recycle() }
+        // Re-render the selected PDF region at the page pixel budget, without upscaling the preview.
+        try { renderer.page(source, number - 1, crop = crop, export = f) }
+        catch (e: Exception) { f.delete(); throw e }
         return IncomingItem(FileProvider.getUriForFile(this, "$packageName.fileprovider", f), f.name, "image/png", f.length())
     }
 }
@@ -236,13 +240,36 @@ private fun PageCanvas(bitmap: Bitmap, highlights: List<Rect>, move: (Int) -> Un
     var size by remember { mutableStateOf(IntSize.Zero) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
+    var selecting by remember(size) { mutableStateOf(false) }
+    var selection by remember(size) { mutableStateOf<Rect?>(null) }
+    val outline = MaterialTheme.colorScheme.primary
     val fit = minOf(size.width.toFloat() / bitmap.width, size.height.toFloat() / bitmap.height)
     val factor = fit * zoom
     val w = bitmap.width * factor
     val h = bitmap.height * factor
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.weight(1f).fillMaxWidth().onSizeChanged { size = it }
-            .pointerInput(size) {
+        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().onSizeChanged { size = it }
+            .pointerInput(size, selecting) {
+                if (selecting) {
+                    val left = (size.width - w) / 2 + pan.x
+                    val top = (size.height - h) / 2 + pan.y
+                    fun bounded(point: Offset) = Offset(
+                        point.x.coerceIn(maxOf(0f, left), minOf(size.width.toFloat(), left + w)),
+                        point.y.coerceIn(maxOf(0f, top), minOf(size.height.toFloat(), top + h))
+                    )
+                    var anchor = Offset.Zero
+                    detectDragGestures(
+                        onDragStart = { anchor = bounded(it); selection = null },
+                        onDragCancel = { selection = null }
+                    ) { change, _ ->
+                        change.consume()
+                        val end = bounded(change.position)
+                        selection = Rect(minOf(anchor.x, end.x), minOf(anchor.y, end.y),
+                            maxOf(anchor.x, end.x), maxOf(anchor.y, end.y))
+                            .takeIf { it.width >= 8.dp.toPx() && it.height >= 8.dp.toPx() }
+                    }
+                    return@pointerInput
+                }
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
                     var distance = 0f
@@ -267,7 +294,7 @@ private fun PageCanvas(bitmap: Bitmap, highlights: List<Rect>, move: (Int) -> Un
                     if (paging && kotlin.math.abs(distance) > 60.dp.toPx()) move(if (distance < 0) 1 else -1)
                 }
             }) {
-            Image(bitmap.asImageBitmap(), "PDF page", Modifier.fillMaxSize().graphicsLayer {
+            Image(bitmap.asImageBitmap(), L.capture.page, Modifier.fillMaxSize().graphicsLayer {
                 scaleX = zoom
                 scaleY = zoom
                 translationX = pan.x
@@ -283,15 +310,33 @@ private fun PageCanvas(bitmap: Bitmap, highlights: List<Rect>, move: (Int) -> Un
                         Size(match.width * width, match.height * height))
                 }
             })
+            selection?.let { region ->
+                androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+                    drawRect(outline.copy(alpha = .16f), region.topLeft, region.size)
+                    drawRect(outline, region.topLeft, region.size, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+                }
+            }
         }
+        if (selecting && selection == null) Text(L.capture.dragRegion, style = MaterialTheme.typography.bodySmall)
         Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
-            if (zoom > 1f) TextButton({ zoom = 1f; pan = Offset.Zero }) { Text("Fit page") }
+            if (zoom > 1f && !selecting) TextButton({ zoom = 1f; pan = Offset.Zero }) { Text(L.capture.fitPage) }
+            TextButton({
+                selecting = !selecting
+                selection = null
+            }, enabled = factor > 0) { Text(if (selecting) L.common.cancel else L.capture.selectRegion) }
             FilledTonalButton({
                 val x = (w - size.width) / 2 - pan.x
                 val y = (h - size.height) / 2 - pan.y
-                ask(Rect(maxOf(x, 0f) / factor, maxOf(y, 0f) / factor,
-                    minOf(w, x + size.width) / factor, minOf(h, y + size.height) / factor))
-            }, enabled = factor > 0) { Text(if (zoom > 1f) "Ask about visible area" else "Ask about page") }
+                val area = selection ?: Rect(0f, 0f, size.width.toFloat(), size.height.toFloat())
+                ask(Rect(maxOf(x + area.left, 0f) / factor, maxOf(y + area.top, 0f) / factor,
+                    minOf(w, x + area.right) / factor, minOf(h, y + area.bottom) / factor))
+            }, enabled = factor > 0 && (!selecting || selection != null)) {
+                Text(when {
+                    selecting -> L.capture.askSelection
+                    zoom > 1f -> L.capture.askArea
+                    else -> L.capture.askPage
+                })
+            }
         }
     }
 }
