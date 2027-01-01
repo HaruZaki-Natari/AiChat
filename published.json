@@ -1,17 +1,18 @@
 {
-  "version_code": 171,
-  "version_name": "2.2.0",
+  "version_code": 172,
+  "version_name": "2.3.0",
   "changelog": [
-    "AiChat is now Yukora, with a new aurora icon and launch screen. The Android package stays ai.aichats.",
-    "See the agent and recorded model below chat titles and in search. Team chats show member agents. Existing sidebar preferences are respected.",
-    "Update over AiChat without uninstalling. Google cloud backup is not included in this version."
+    "Crimson is here with a cool dark-red Prototype theme, a new launcher icon and launch screen. The Android package and APK asset names stay compatible with AiChat.",
+    "Adds Adaptive Cards and Grid tables, wider chat layouts, sharper image zoom and softer chat transitions.",
+    "Adds PDF preview and region sharing, reusable chat presets, reviewed Android shares, voice-note playback and recording controls, and Quick Settings capture.",
+    "Update over the previous release without uninstalling. Back up chats before updating; Google cloud backup is not included in this version."
   ],
   "min_supported_version_code": 1,
-  "published_at": "2026-12-31T07:05:38Z",
+  "published_at": "2027-01-01T11:56:23Z",
   "assets": {
-    "AiChat-v2.2.0-chroot.apk": {
-      "size": 32552707,
-      "sha256": "ff094c3440e375a182689c41829bb901d16fd0a1ea2365b3529dd4797b061e01"
+    "AiChat-v2.3.0-chroot.apk": {
+      "size": 32524178,
+      "sha256": "942a6adfd3eae9f76d24239e625ce6bbe802165ebddd7a02bf25dcfccf7fb7a0"
     }
   }
 }
