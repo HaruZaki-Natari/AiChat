@@ -42,10 +42,10 @@ class ReleaseConfig(project: Project) {
     }
 
     fun appName(buildType: String): String = nameOverride ?: when {
-        buildType == "debug" -> "Yukora Dev"
+        buildType == "debug" -> "Crimson Dev"
         isAlpha -> "Alpha"
-        isBeta -> "Yukora Beta"
-        else -> "Yukora"
+        isBeta -> "Crimson Beta"
+        else -> "Crimson"
     }
 }
 

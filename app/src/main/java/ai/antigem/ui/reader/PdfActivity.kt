@@ -332,9 +332,9 @@ private fun PageCanvas(bitmap: Bitmap, highlights: List<Rect>, move: (Int) -> Un
                     minOf(w, x + area.right) / factor, minOf(h, y + area.bottom) / factor))
             }, enabled = factor > 0 && (!selecting || selection != null)) {
                 Text(when {
-                    selecting -> L.capture.askSelection
-                    zoom > 1f -> L.capture.askArea
-                    else -> L.capture.askPage
+                    selecting -> L.capture.shareSelection
+                    zoom > 1f -> L.capture.shareArea
+                    else -> L.capture.sharePage
                 })
             }
         }

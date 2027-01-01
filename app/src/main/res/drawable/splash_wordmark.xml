@@ -1,13 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="200dp" android:height="80dp"
     android:viewportWidth="200" android:viewportHeight="80">
-    <path android:strokeColor="#F7F6FF" android:strokeWidth="5.4"
+    <!-- CRIMSON in a compact geometric wordmark. -->
+    <path android:strokeColor="#FFE4E6" android:strokeWidth="4.5"
         android:strokeLineJoin="round" android:strokeLineCap="round"
-        android:pathData="M25,26 L36,42 L47,26 M36,42 L36,54
-            M50,35 L50,46 C50,57 66,57 66,46 L66,35 M66,46 L66,54
-            M76,25 L76,54 M77,46 L90,35 M82,42 L91,54
-            M116,44.5 C116,31 96,31 96,44.5 C96,58 116,58 116,44.5 Z
-            M125,35 L125,54 M125,45 C125,39 129,34 136,35
-            M161,44.5 C161,31 141,31 141,44.5 C141,58 161,58 161,44.5 Z M161,35 L161,54" />
-    <path android:fillColor="#70F3ED" android:pathData="M175,43 C176,48 177,49 182,50 C177,51 176,52 175,57 C174,52 173,51 168,50 C173,49 174,48 175,43 Z" />
+        android:pathData="M30,26 L18,26 L12,32 L12,48 L18,54 L30,54
+            M36,54 L36,26 L48,26 C58,26 58,40 48,40 L36,40 M46,40 L58,54
+            M66,26 L66,54 M60,26 L72,26 M60,54 L72,54
+            M78,54 L78,26 L89,42 L100,26 L100,54
+            M126,26 L112,26 L106,32 L106,36 L112,40 L122,40 L126,44 L126,48 L120,54 L106,54
+            M142,26 C130,26 130,54 142,54 C154,54 154,26 142,26 Z
+            M158,54 L158,26 L178,54 L178,26" />
+    <path android:fillColor="#FB7185" android:pathData="M186,27 C187,32 189,34 194,35 C189,36 187,38 186,43 C185,38 183,36 178,35 C183,34 185,32 186,27 Z" />
 </vector>

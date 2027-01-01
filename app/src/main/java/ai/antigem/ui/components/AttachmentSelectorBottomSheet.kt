@@ -56,12 +56,12 @@ internal fun AttachmentActions(
     ChatMenuRow(L.components.attachmentSelectorBottom.cameraPhoto, Icons.Outlined.PhotoCamera) { pick(onTakePhoto) }
     ChatMenuRow(L.components.attachmentSelectorBottom.photoImage, Icons.Outlined.Image) { pick(onPickImage) }
     ChatMenuRow(L.components.attachmentSelectorBottom.documentFile, Icons.Outlined.Description) { pick(onPickFile) }
-    ChatMenuRow("Chat presets", Icons.Outlined.Description) { pick {
+    ChatMenuRow(L.capture.presetList, Icons.Outlined.Description) { pick {
         ai.antigem.ui.chat.ChatPresets.request.value = ai.antigem.ui.chat.PresetRequest()
     } }
-    ChatMenuRow("Quick actions", Icons.Outlined.Folder) { pick {
+    ChatMenuRow(L.capture.quickActions, Icons.Outlined.Folder) { pick {
         context.startActivity(ai.antigem.ui.homescreen.QuickCapture.intent(context))
     } }
-    ChatMenuRow("Voice notes", Icons.Outlined.Mic) { pick { ai.antigem.data.audio.VoiceNotes.library.value = true } }
+    ChatMenuRow(L.capture.voiceNotes, Icons.Outlined.Mic) { pick { ai.antigem.data.audio.VoiceNotes.library.value = true } }
     ChatMenuRow(L.components.attachmentSelectorBottom.fromFiles, Icons.Outlined.Folder) { pick(onPickFromFiles) }
 }

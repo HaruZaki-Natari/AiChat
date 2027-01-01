@@ -35,6 +35,10 @@
 
 [Alpha onboarding](#2026-12-16--alpha-onboarding) and the [first-launch warning](#2026-12-17--alpha-onboarding--first-launch-warning) are separate changes. Source changes only, awaiting authorized verification.
 
+## 2027-01-01 · Crimson Prototype
+
+Android only. Added the Crimson dark-red/rose appearance, geometric launcher artwork and matching splash wordmark. The package remains `ai.aichats` and the existing `AiChat-v…` asset names remain unchanged for in-place updates. Imported Android table layouts, PDF preview/region sharing, chat presets, reviewed shares, voice-note controls and Quick Settings capture from AntiGem. No Desktop or Go bridge changes. Source changes awaiting compilation and phone review.
+
 ## 2026-12-31 · Yukora sidebar identity
 
 Android only. Adapted the title/subtitle hierarchy of Mangi-11/Eta `0fbbd4b` ConversationPanePanel.kt (GPL-3.0) for agent/model labels. Kept the existing local visibility setting and icon controls. No chat storage or host changes. Compilation and device review pending.

@@ -10,17 +10,17 @@ tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
 badging="$("$tools/aapt" dump badging "$APK")"
 code="$(python3 scripts/release_version.py code)"
 grep -Fq "package: name='ai.aichats' versionCode='$code' versionName='$VERSION'" <<< "$badging" || exit 1
-grep -Fxq "application-label:'Yukora'" <<< "$badging" || exit 1
+grep -Fxq "application-label:'Crimson'" <<< "$badging" || exit 1
 grep -E "^(package|application-label:|native-code|sdkVersion)" <<< "$badging"
 certs="$("$tools/apksigner" verify --print-certs "$APK")"
 expected='bae2df8aa967c999634a8f676f021f10de276d35209e672c4453d2a7375b6831'
-grep -F "certificate SHA-256 digest: $expected" <<< "$certs" || { echo 'Not the AiChat v2.1.0 signer'; exit 1; }
+grep -F "certificate SHA-256 digest: $expected" <<< "$certs" || { echo 'Not the original AiChat release signer'; exit 1; }
 previous="$(python3 -c 'import json; print(json.load(open("published.json"))["version_code"])')"
 (( code > previous )) || { echo "Build $code must be newer than $previous"; exit 1; }
 
 notes="$(mktemp)"
 {
-  echo "## Yukora $VERSION"
+  echo "## Crimson $VERSION"
   python3 -c 'import json; print("\n".join("- " + c for c in json.load(open("version.json"))["changelog"]))'
   echo
   echo "**ดาวน์โหลด:** \`$(basename "$APK")\` (มือถือ Android ชิป ARM)"
@@ -35,9 +35,9 @@ notes="$(mktemp)"
 if draft="$(gh release view "$TAG" --json isDraft --jq '.isDraft')"; then
   [[ "$draft" == true ]] || { echo "Refusing to replace $TAG"; exit 1; }
   gh release upload "$TAG" "$APK"
-  gh release edit "$TAG" --target "$GITHUB_SHA" --title "Yukora $VERSION" --notes-file "$notes" --draft=false --latest
+  gh release edit "$TAG" --target "$GITHUB_SHA" --title "Crimson $VERSION" --notes-file "$notes" --draft=false --latest
 else
-  gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Yukora $VERSION" --notes-file "$notes" --latest
+  gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Crimson $VERSION" --notes-file "$notes" --latest
 fi
 
 feed="$(mktemp -d)/main"

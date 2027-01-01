@@ -1,7 +1,7 @@
 <div align="center">
-<img src="docs/aichat/yukora.png" width="112" alt="Yukora">
+<img src="docs/aichat/crimson.png" width="112" alt="Crimson">
 
-# Yukora
+# Crimson
 
 **พื้นที่เขียนโค้ดกับ AI บนมือถือ Android**
 
@@ -21,7 +21,7 @@
 3. ล็อกอินหรือใส่ API key ของคุณในหน้าของ Agent
 
 ## ข้อจำกัดที่ควรรู้
-- แอพเสริม **Termux:X11** (เดสก์ท็อป Linux) และ **Termux:API** ของ AntiGem ใช้กับ Yukora ไม่ได้ เพราะผูกกับชื่อแพ็กเกจและกุญแจของ AntiGem
+- แอพเสริม **Termux:X11** (เดสก์ท็อป Linux) และ **Termux:API** ของ AntiGem ใช้กับ Crimson ไม่ได้ เพราะผูกกับชื่อแพ็กเกจและกุญแจของ AntiGem
 - ภาษาที่ดาวน์โหลดเพิ่มและคู่มือบางส่วนยังใช้ชื่อ AntiGem
 - ปลั๊กอิน, Pet, Mini apps และไฟล์ดาวน์โหลดเสริมบางอย่างยังมาจาก repo ของ AntiGem
 
