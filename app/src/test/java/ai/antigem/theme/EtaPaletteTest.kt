@@ -17,7 +17,7 @@ internal class EtaPaletteTest(private val palette: Palette, private val accent: 
             ThemePaletteStyle.Monochrome, ThemePaletteStyle.Fidelity, ThemePaletteStyle.Content, ThemePaletteStyle.Cmf
         )
         private val seeds = listOf(
-            null, Color(0xFF4285F4), Color(0xFF7C4DFF), Color(0xFFE91E63), Color(0xFFEA4335),
+            null, Color(0xFF4285F4), Color(0xFF7C4DFF), Color(0xFFE91E63), Color(0xFF7F1D1D),
             Color(0xFFFF5722), Color(0xFFFBBC04), Color(0xFF34A853), Color(0xFF00BCD4)
         )
 
@@ -33,7 +33,9 @@ internal class EtaPaletteTest(private val palette: Palette, private val accent: 
             "eta_monet" to true, "eta_palette" to palette.name.lowercase(), "eta_accent" to accent.name.lowercase()
         ))
         assertEquals(styles[palette.ordinal], appearance.palette.style)
-        assertEquals(ColorSchemeMode.MonetSystem, appearance.colorMode(dark = false, system = true))
+        val prototype = palette == Palette.EXPRESSIVE && accent == Accent.RED
+        assertEquals(if (prototype) ColorSchemeMode.MonetLight else ColorSchemeMode.MonetSystem,
+            appearance.colorMode(dark = false, system = true))
         assertEquals(ColorSchemeMode.MonetDark, appearance.colorMode(dark = true, system = false))
         assertEquals(ColorSchemeMode.MonetLight, appearance.colorMode(dark = false, system = false))
         val explicit = seeds[accent.ordinal]

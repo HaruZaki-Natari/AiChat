@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,6 +48,7 @@ internal fun AttachmentActions(
     onPickFromFiles: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     fun pick(action: () -> Unit) {
         onDismiss()
         action()
@@ -54,5 +56,12 @@ internal fun AttachmentActions(
     ChatMenuRow(L.components.attachmentSelectorBottom.cameraPhoto, Icons.Outlined.PhotoCamera) { pick(onTakePhoto) }
     ChatMenuRow(L.components.attachmentSelectorBottom.photoImage, Icons.Outlined.Image) { pick(onPickImage) }
     ChatMenuRow(L.components.attachmentSelectorBottom.documentFile, Icons.Outlined.Description) { pick(onPickFile) }
+    ChatMenuRow(L.capture.presetList, Icons.Outlined.Description) { pick {
+        ai.antigem.ui.chat.ChatPresets.request.value = ai.antigem.ui.chat.PresetRequest()
+    } }
+    ChatMenuRow(L.capture.quickActions, Icons.Outlined.Folder) { pick {
+        context.startActivity(ai.antigem.ui.homescreen.QuickCapture.intent(context))
+    } }
+    ChatMenuRow(L.capture.voiceNotes, Icons.Outlined.Mic) { pick { ai.antigem.data.audio.VoiceNotes.library.value = true } }
     ChatMenuRow(L.components.attachmentSelectorBottom.fromFiles, Icons.Outlined.Folder) { pick(onPickFromFiles) }
 }

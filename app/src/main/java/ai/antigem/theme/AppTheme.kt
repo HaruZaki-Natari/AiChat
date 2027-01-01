@@ -453,19 +453,19 @@ object BuiltInThemes {
         return AppTheme(id = id, name = name, dark = dark, about = about, builtIn = true, colors = m)
     }
 
-    /** Yukora's own default looks: ink indigo at night, soft lavender white by day. */
+    /** Crimson's own default looks: cool wine-dark surfaces at night and a clean rose-white day theme. */
     private fun aichatNight() = seeded(
-        DARK_DEFAULT, "Yukora Night", "Deep ink indigo with violet and cyan light", true,
-        0xFF0A0C16, 0xFF0A0C16, 0xFF141728, 0xFF1D2138, 0xFFEEF0FA, 0xFF9DA3C2,
-        0xFF9283FF, 0xFF6D5EF5, 0xFF22D3EE, 0xFF34D399, 0xFFFBBF24, 0xFFFB7185, 0xFF60A5FA,
-        0xFF070912, listOf(0xFFC4B5FD, 0xFF67E8F9, 0xFF86EFAC, 0xFFFDBA74, 0xFF656C8F, 0xFF93C5FD, 0xFFF9A8D4, 0xFFC7CBE0)
+        DARK_DEFAULT, "Crimson Prototype", "Cool dark red with crisp rose highlights", true,
+        0xFF100709, 0xFF100709, 0xFF1A0B10, 0xFF2A1018, 0xFFFBEAF0, 0xFFC9A4B2,
+        0xFFF87171, 0xFFB91C1C, 0xFFFB7185, 0xFF34D399, 0xFFFBBF24, 0xFFFB7185, 0xFF60A5FA,
+        0xFF0C0508, listOf(0xFFF9A8D4, 0xFFFDA4AF, 0xFF86EFAC, 0xFFFDBA74, 0xFF8F6575, 0xFFFCA5A5, 0xFFF9A8D4, 0xFFE7C7D0)
     )
 
     private fun aichatDay() = seeded(
-        LIGHT_DEFAULT, "Yukora Day", "Clean lavender white with an indigo accent", false,
-        0xFFF7F7FD, 0xFFF7F7FD, 0xFFFFFFFF, 0xFFEBEBF9, 0xFF171933, 0xFF5A5E7E,
-        0xFF5646E0, 0xFF7C5CF0, 0xFF0E7490, 0xFF15803D, 0xFFB45309, 0xFFDC2626, 0xFF2563EB,
-        0xFF15172A, listOf(0xFFC4B5FD, 0xFF67E8F9, 0xFF86EFAC, 0xFFFDBA74, 0xFF757B9C, 0xFF93C5FD, 0xFFF9A8D4, 0xFFD5D8EA)
+        LIGHT_DEFAULT, "Crimson Day", "Clean rose white with a deep crimson accent", false,
+        0xFFFFF7F8, 0xFFFFF7F8, 0xFFFFFFFF, 0xFFF8E7EB, 0xFF2A1118, 0xFF7A5662,
+        0xFF9F1239, 0xFFB91C1C, 0xFFBE123C, 0xFF15803D, 0xFFB45309, 0xFFDC2626, 0xFF2563EB,
+        0xFF2A1118, listOf(0xFFBE185D, 0xFFB91C1C, 0xFF15803D, 0xFFB45309, 0xFF7A5662, 0xFF9F1239, 0xFFBE185D, 0xFF5F3945)
     )
 
     val all: List<AppTheme> by lazy {

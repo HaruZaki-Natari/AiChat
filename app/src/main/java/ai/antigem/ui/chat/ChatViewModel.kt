@@ -1026,6 +1026,29 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private var contextSendJob: Job? = null
     private var discardContextSend: ContextSend? = null
 
+    internal class SharedDraft(val key: QueueKey, val items: List<ai.antigem.data.files.IncomingItem>, val text: String)
+    internal val sharedDraft = MutableStateFlow<SharedDraft?>(null)
+
+    internal fun stageShare(agent: AgentKind, id: String, items: List<ai.antigem.data.files.IncomingItem>, text: String) {
+        val draft = SharedDraft(queueKey(agent, id), items, text)
+        sharedDraft.value = draft
+        viewModelScope.launch {
+            delay(25_000L)
+            if (sharedDraft.compareAndSet(draft, null)) {
+                AppToastHelper.showToast(L.capture.chatOpenFailed, ChatToastType.ERROR)
+                val incoming = ai.antigem.data.files.IncomingShare
+                val restored = if (text.isNotBlank()) items + incoming.textItem(text, null) else items
+                if (restored.isNotEmpty()) incoming.restore(restored)
+            }
+        }
+    }
+
+    internal fun consumeShare(draft: SharedDraft): Boolean {
+        if (draft.key != selectedContextKey() || !sharedDraft.compareAndSet(draft, null)) return false
+        addAttachmentsFromUris(draft.items.mapNotNull { it.uri }, getApplication<Application>())
+        return true
+    }
+
     private fun selectedContextKey(): QueueKey? = store.currentConversation.value?.let { queueKey(it.agent, it.id) }
 
     internal fun ownsContextSend(send: ContextSend) = send.key == selectedContextKey()

@@ -1027,6 +1027,15 @@ fun ChatScreen(
             ai.antigem.data.audio.ChatReadAloud.stop()
         }
     }
+    val sharedDraft by viewModel.sharedDraft.collectAsState()
+    LaunchedEffect(sharedDraft, windowVisible, activeDraftKey, activeConversationKey, conversationKey, draftKey) {
+        val draft = sharedDraft ?: return@LaunchedEffect
+        if (windowVisible && draftKey == activeDraftKey && conversationKey == activeConversationKey &&
+            draft.key.chat == conversationKey && viewModel.consumeShare(draft) && draft.text.isNotEmpty()) {
+            inputState.setTextAndPlaceCursorAtEnd(listOf(inputState.text.toString(), draft.text)
+                .filter { it.isNotEmpty() }.joinToString("\n\n"))
+        }
+    }
     // A setup failure didn't reach the agent. Return the unsent text without overwriting new typing.
     if (teamDm != null && teamDm.finished &&
         (teamDm.nativeId == null || teamDm.confirmed(conversationKey, screenFeedState.value.messages))) {
@@ -1770,7 +1779,7 @@ fun ChatScreen(
     val canChooseProject = newChatEmpty && currentConv?.isEmptyDraft(messages, handoff) != false && !isReadOnlyChat && !isLoadingConversation &&
         !isRunningOrStreaming && voiceCallItems.isEmpty() && (listedConversation == null || currentConv?.id == newChatDraftId)
     val header: @Composable () -> Unit = {
-        if (!inputExpanded) ChatHeaderBand { backdrop ->
+        if (!inputExpanded) ChatHeaderBand(fallbackBrush = conversationHeaderFade(newChatEmpty && voiceCallItems.isEmpty())) { backdrop ->
             val chat = currentConv
             val displayedChatTitle = listOfNotNull(listedConversation?.title, chat?.title)
                 .firstOrNull { it.isNotBlank() && it != "New Chat" && it != "Conversation" }
@@ -3161,7 +3170,11 @@ fun ChatScreen(
                             }
                         }
                     },
-                    replyOf = { key -> feedReplyBounds(feedItems, feedIndex.indexOf(feedItems, key), key) }
+                    replyOf = { key -> feedReplyBounds(feedItems, feedIndex.indexOf(feedItems, key), key) },
+                    preferWholeItemText = { key ->
+                        val item = feedItems.getOrNull(feedIndex.indexOf(feedItems, key))
+                        item is ChatFeedItem.AssistantBlock && item.block is MarkdownBlock.Table
+                    }
                 )
                 // a selection whose first or last item left the chat ends (does nothing while none exists)
                 SideEffect { feedSelection.validate() }
@@ -3311,11 +3324,16 @@ fun ChatScreen(
                                             .fillMaxWidth()
                                             .padding(horizontal = 20.dp, vertical = 2.dp)
                                     ) {
-                                        ThinkingAccordion(
-                                            thoughtText = feedItem.thoughtText,
-                                            durationMs = feedItem.durationMs,
-                                            isStreaming = feedItem.isStreaming
-                                        )
+                                        CompositionLocalProvider(
+                                            LocalFeedItem provides feedItem.key,
+                                            LocalFeedIsland provides feedItem.key
+                                        ) {
+                                            ThinkingAccordion(
+                                                thoughtText = feedItem.thoughtText,
+                                                durationMs = feedItem.durationMs,
+                                                isStreaming = feedItem.isStreaming
+                                            )
+                                        }
                                     }
                                 }
                                 is ChatFeedItem.AssistantBlock -> {
@@ -3340,11 +3358,9 @@ fun ChatScreen(
                                                 onSkipChoices = if (isTool) { { toolCall, responses -> viewModel.skipUserChoices(toolCall, feedItem.messageId, responses) } } else null
                                             )
                                         }
-                                        // The chat's text selection (feedselect): text, code and details blocks flow
-                                        // together across blocks and messages; a tool card is an island of its own (a
-                                        // selection in the reply skips it, one started in it stays in it); thinking,
-                                        // media and the rest take no part.
-                                        val island = feedItem.block is MarkdownBlock.AgentTool
+                                        // Only reply text flows across rows. ThinkingAccordion registers its
+                                        // body inside its own island once the individual thought has finished.
+                                        val island = isTool || feedItem.block is MarkdownBlock.AgentThought
                                         CompositionLocalProvider(
                                             LocalRevealBlock provides reveal,
                                             ai.antigem.ui.components.LocalWorkStep provides if (feedItem.block.isWork) {

@@ -60,7 +60,7 @@ jobs:
 
       - name: Build release APK
         run: |
-          bash scripts/build_all_apks.sh --release --chroot --app-id ai.aichats --app-name Yukora 2>&1 | tee -a build.log
+          bash scripts/build_all_apks.sh --release --chroot --app-id ai.aichats --app-name Crimson 2>&1 | tee -a build.log
 
       - name: Remove signing key
         if: always()

@@ -13,4 +13,6 @@ It was imported from upstream commit `faefbcc1613c6c160b782b821f8373be16f939e0` 
 
 On 2026-12-31 AiChat was renamed Yukora, with new launcher artwork, sidebar identity labels and release safeguards.
 
-Yukora is not affiliated with or endorsed by AntiGem or any AI provider.
+On 2027-01-01 the display name was changed to Crimson, with a dark-red Prototype theme and new launcher and splash artwork. The Android package and release asset names remain compatible with AiChat.
+
+Crimson is not affiliated with or endorsed by AntiGem or any AI provider.

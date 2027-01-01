@@ -30,35 +30,62 @@ internal enum class Palette(val style: ThemePaletteStyle) {
 
 internal enum class Accent(val seed: Color?) {
     SYSTEM(null), BLUE(Color(0xFF4285F4)), PURPLE(Color(0xFF7C4DFF)), PINK(Color(0xFFE91E63)),
-    RED(Color(0xFFEA4335)), ORANGE(Color(0xFFFF5722)), YELLOW(Color(0xFFFBBC04)),
+    RED(Color(0xFF7F1D1D)), ORANGE(Color(0xFFFF5722)), YELLOW(Color(0xFFFBBC04)),
     GREEN(Color(0xFF34A853)), TEAL(Color(0xFF00BCD4))
 }
 
 // Mode remains in AuthPreferences so a restored DataStore and all existing windows share one writer.
 internal data class EtaAppearance(
-    val monet: Boolean = false,
-    val palette: Palette = Palette.TONAL_SPOT,
-    val accent: Accent = Accent.SYSTEM,
-    val pureBlack: Boolean = false
+    val monet: Boolean = true,
+    val palette: Palette = Palette.EXPRESSIVE,
+    val accent: Accent = Accent.RED,
+    val pureBlack: Boolean = true
 ) {
+    /** The signature of the Crimson Prototype appearance, not a separate preference that could get out of sync. */
+    val isPrototype: Boolean get() = monet && palette == Palette.EXPRESSIVE && accent == Accent.RED && pureBlack
+
     companion object {
+        private val etaKeys = listOf("eta_monet", "eta_palette", "eta_accent", "eta_black")
+        private val legacyKeys = listOf("light_id", "dark_id", "chat_wallpaper_mode", "chat_wallpaper_blur",
+            "chat_wallpaper_selection", "chat_wallpaper_has_picture", "chat_wallpaper_fade", "chat_wallpaper_art_fade")
+
         fun restore(values: Map<String, *>, save: (EtaAppearance) -> Unit): EtaAppearance {
-            val selection = read(values)
-            if ((values["eta_version"] as? Int ?: 0) < 1) save(selection)
+            val version = values["eta_version"] as? Int ?: 0
+            // Version 1 stored the old Eta defaults. Migrate only that exact default selection; custom choices stay intact.
+            val legacyDefault = version < 2 && values["eta_monet"] == false && values["eta_palette"] == "tonal_spot" &&
+                values["eta_accent"] == "system" && values["eta_black"] == false
+            val hasEtaSelection = etaKeys.any { values.containsKey(it) }
+            val hasLegacySelection = legacyKeys.any { values.containsKey(it) }
+            val selection = when {
+                legacyDefault || (!hasEtaSelection && !hasLegacySelection) -> EtaAppearance()
+                version < 2 || !hasEtaSelection -> readLegacy(values)
+                else -> read(values)
+            }
+            if (legacyDefault || version < 2 || !hasEtaSelection) save(selection)
             return selection
         }
 
-        fun read(values: Map<String, *>): EtaAppearance = EtaAppearance(
-            monet = values["eta_monet"] == true,
+        /** Read a version-1 selection without letting new defaults fill in missing legacy fields. */
+        private fun readLegacy(values: Map<String, *>): EtaAppearance = EtaAppearance(
+            monet = values["eta_monet"] as? Boolean ?: false,
             palette = Palette.entries.firstOrNull { it.name.lowercase() == values["eta_palette"] } ?: Palette.TONAL_SPOT,
             accent = Accent.entries.firstOrNull { it.name.lowercase() == values["eta_accent"] } ?: Accent.SYSTEM,
-            pureBlack = values["eta_black"] == true
+            pureBlack = values["eta_black"] as? Boolean ?: false
+        )
+
+        fun read(values: Map<String, *>): EtaAppearance = EtaAppearance(
+            monet = values["eta_monet"] as? Boolean ?: true,
+            palette = Palette.entries.firstOrNull { it.name.lowercase() == values["eta_palette"] } ?: Palette.EXPRESSIVE,
+            accent = Accent.entries.firstOrNull { it.name.lowercase() == values["eta_accent"] } ?: Accent.RED,
+            pureBlack = values["eta_black"] as? Boolean ?: true
         )
     }
 }
 
 internal fun EtaAppearance.colorMode(dark: Boolean, system: Boolean): ColorSchemeMode =
     when {
+        // Prototype keeps its own crimson seed even when the phone follows the system theme.
+        isPrototype -> if (dark) ColorSchemeMode.MonetDark else ColorSchemeMode.MonetLight
         monet && system -> ColorSchemeMode.MonetSystem
         monet && dark -> ColorSchemeMode.MonetDark
         monet -> ColorSchemeMode.MonetLight
@@ -103,15 +130,24 @@ internal fun buildBaseScheme(
     val name = remember(languageVersion, appearance, dark) { appearance.summary(dark) }
     // Controller results precede the mutable copy held by MiuixTheme.
     return remember(raw, dark, appearance, name) {
-        val colors = if (dark && appearance.monet && appearance.pureBlack) {
-            raw.copy(background = Color.Black, surface = Color.Black)
-        } else raw
+        val colors = when {
+            appearance.isPrototype && dark -> raw.copy(
+                background = Color(0xFF100709), surface = Color(0xFF1A0B10), surfaceVariant = Color(0xFF2A1018)
+            )
+            dark && appearance.monet && appearance.pureBlack -> raw.copy(background = Color.Black, surface = Color.Black)
+            else -> raw
+        }
         EtaScheme(colors, dark, name)
     }
 }
 
 internal fun Colors.homeChat(appearance: EtaAppearance, dark: Boolean): Colors = when {
     !dark -> copy(surfaceVariant = if (appearance.monet) surfaceContainer else Color(0xFFF3F3F3))
+    appearance.isPrototype -> copy(
+        surfaceVariant = Color(0xFF2A1018),
+        onSurfaceVariantSummary = onSurface.copy(alpha = .65f),
+        onSurfaceVariantActions = onSurface.copy(alpha = .48f)
+    )
     !appearance.monet && surface.luminance() <= .004f -> copy(
         surface = Color(0xFF141414), background = Color(0xFF141414), surfaceVariant = Color(0xFF1C1C1C),
         onSurfaceVariantSummary = onSurface.copy(alpha = .65f),
@@ -211,5 +247,6 @@ internal val Accent.label: String
 
 internal fun EtaAppearance.summary(dark: Boolean): String {
     val mode = if (dark) L.settings.themeQuick.dark else L.settings.themeQuick.light
+    if (isPrototype) return "Crimson Prototype · $mode"
     return if (monet) "Eta $mode · ${palette.label} · ${accent.label}" else "Eta $mode"
 }
