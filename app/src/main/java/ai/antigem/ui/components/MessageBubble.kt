@@ -1279,6 +1279,7 @@ private fun UserMessageDocumentItem(
                     fileLinkHandler.onOpenFile(java.net.URLEncoder.encode(attachment.path, "UTF-8"))
                     return@clickable
                 }
+                val pdf = attachment.mimeType == "application/pdf" || attachment.name.endsWith(".pdf", true)
                 val bridgeUrl = attachment.url?.takeIf { HubMediaResolver.isBridgeFileUrl(it) }
                 if (bridgeUrl != null && attachment.localUri.isNullOrBlank()) {
                     // saved on the bridge (Claude chat): fetch it, then open like a local file
@@ -1291,6 +1292,10 @@ private fun UserMessageDocumentItem(
                         } else {
                             try {
                                 val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+                                if (pdf) {
+                                    ai.antigem.ui.reader.PdfActivity.open(context, uri, attachment.name)
+                                    return@launch
+                                }
                                 val intent = Intent(Intent.ACTION_VIEW).apply {
                                     setDataAndType(uri, attachment.mimeType ?: "*/*")
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -1326,6 +1331,10 @@ private fun UserMessageDocumentItem(
                             else -> null
                         }
                         if (uri != null) {
+                            if (pdf) {
+                                ai.antigem.ui.reader.PdfActivity.open(context, uri, attachment.name)
+                                return@clickable
+                            }
                             val intent = Intent(Intent.ACTION_VIEW).apply {
                                 setDataAndType(uri, attachment.mimeType ?: "*/*")
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
